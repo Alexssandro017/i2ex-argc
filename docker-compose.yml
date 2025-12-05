@@ -1,0 +1,39 @@
+version: "3.9"
+
+networks:
+  i2ex-argc-net:
+    driver: bridge
+
+services:
+
+  calculator:                 # backend service name solicitado en la consigna
+    container_name: imc-backend
+    image: calculator:v1.0.3
+    build:
+      context: ./servidor
+      dockerfile: Dockerfile
+    environment:
+      SERVER_PORT: 8080
+    ports:
+      - "8081:8080"
+    networks:
+      - i2ex-argc-net
+
+  imcform:                    # frontend service name (solicitado)
+    container_name: imc-cliente
+    image: client:v1.0.3
+    build:
+      context: ./cliente
+      dockerfile: Dockerfile
+      args:
+        VITE_API_HOST: localhost
+        VITE_API_PORT: 8081
+        VITE_API_BASE: /adj-api
+    environment:
+      - VITE_API_HOST=localhost
+      - VITE_API_PORT=8081
+      - VITE_API_BASE=/adj-api
+    ports:
+      - "3000:80"
+    networks:
+      - i2ex-argc-net
